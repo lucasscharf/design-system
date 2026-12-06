@@ -1,0 +1,12 @@
+Design system dos produtos de aleatoriosolucoes.com.br
+Copyright 2026 os autores do design system
+
+Este repositório inclui código derivado de projetos de terceiros:
+
+- shadcn/ui (https://ui.shadcn.com), licença MIT. Os componentes de packages/ui partem dos
+  componentes gerados pela CLI do shadcn/ui, com as alterações descritas no topo de cada arquivo.
+- React Native Reusables (https://reactnativereusables.com), licença MIT. Os componentes de
+  packages/ui-native partem dos componentes gerados pela CLI do React Native Reusables.
+
+A fonte Inter (SIL Open Font License 1.1) não é redistribuída aqui: packages/ui a consome pelo
+pacote @fontsource-variable/inter.
