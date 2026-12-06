@@ -1,0 +1,69 @@
+name: Release
+
+# Publica os três pacotes no npm quando uma tag vX.Y.Z é criada (docs/runbooks/04-release-e-rollback.md).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  # Trusted publishing do npm: o GitHub emite um token OIDC de curta duração no lugar de um token salvo.
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publicar no npm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # Só é necessário enquanto os pacotes não têm trusted publisher configurado no npm.
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+
+      - name: Habilita corepack (pnpm)
+        run: |
+          corepack enable
+          echo "npm_config_store_dir=$RUNNER_TEMP/pnpm-store" >> "$GITHUB_ENV"
+
+      - name: A tag confere com a versão dos pacotes
+        run: node infra/scripts/version.mjs check "${GITHUB_REF_NAME#v}"
+
+      - name: make setup
+        run: make setup
+
+      - name: make verify
+        run: make verify
+
+      - name: make pack
+        run: make pack
+
+      # O trusted publishing exige npm 11.5.1 ou mais novo.
+      - name: Atualiza o npm
+        run: npm install -g npm@latest
+
+      # A ordem importa: ui e ui-native dependem de design-tokens.
+      - name: Publica com trusted publishing (OIDC)
+        if: env.NPM_TOKEN == ''
+        run: |
+          for p in design-tokens ui ui-native; do
+            npm publish ".tarballs/aleatoriosolucoes-$p-${GITHUB_REF_NAME#v}.tgz" --access public
+          done
+
+      - name: Publica com token (primeira publicação)
+        if: env.NPM_TOKEN != ''
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          for p in design-tokens ui ui-native; do
+            npm publish ".tarballs/aleatoriosolucoes-$p-${GITHUB_REF_NAME#v}.tgz" --access public --provenance
+          done

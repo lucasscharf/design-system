@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: make verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Habilita corepack (pnpm)
+        run: |
+          corepack enable
+          echo "npm_config_store_dir=$RUNNER_TEMP/pnpm-store" >> "$GITHUB_ENV"
+
+      - name: Cache do store do pnpm
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ runner.temp }}/pnpm-store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      - name: make setup
+        run: make setup
+
+      - name: make verify
+        run: make verify
+
+      - name: make pack (confere o que iria para o npm)
+        run: make pack
+
+  # Cobertura e análise no SonarQube compartilhado, sem quebrar o build. Só na main: o SonarQube
+  # Community não separa branches, e uma análise de PR substituiria a da main.
+  # Secrets: SONAR_HOST_URL (https://sonar.aleatoriosolucoes.com.br) e SONAR_TOKEN.
+  sonar:
+    name: SonarQube
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          # Histórico completo para o SonarQube atribuir o "código novo".
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Habilita corepack (pnpm)
+        run: |
+          corepack enable
+          echo "npm_config_store_dir=$RUNNER_TEMP/pnpm-store" >> "$GITHUB_ENV"
+
+      - name: Cache do store do pnpm
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ runner.temp }}/pnpm-store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      - name: make setup
+        run: make setup
+
+      - name: make sonar (cobertura e análise)
+        if: env.SONAR_TOKEN != ''
+        run: make sonar
+
+      - name: Sem secrets do SonarQube
+        if: env.SONAR_TOKEN == ''
+        run: echo "::notice::Defina os secrets SONAR_HOST_URL e SONAR_TOKEN para analisar no SonarQube"
