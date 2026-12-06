@@ -1,0 +1,32 @@
+/*
+ * Estilos base do design system para web e site.
+ * Uso: `@import "@aleatoriosolucoes/ui/styles.css";` no CSS de entrada do app (já inclui o Tailwind).
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/inter';
+@import '@aleatoriosolucoes/design-tokens/css';
+
+/* Componentes deste pacote: o Tailwind precisa enxergar as classes usadas aqui. */
+@source './';
+
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}

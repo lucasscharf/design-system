@@ -1,0 +1,10 @@
+{
+  "extends": "@aleatoriosolucoes/config/tsconfig/react.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["vitest/globals", "@testing-library/jest-dom/vitest"],
+    "noEmit": true
+  },
+  "include": ["src", "vitest.config.ts"]
+}
