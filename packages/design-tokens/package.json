@@ -1,0 +1,58 @@
+{
+  "name": "@aleatoriosolucoes/design-tokens",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Tokens do design system: fonte única em TypeScript, gerados para Tailwind v4, NativeWind e Keycloak, com marca por produto",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucasscharf/design-system.git",
+    "directory": "packages/design-tokens"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "aleatorio-tokens": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./css": {
+      "style": "./dist/tokens.css",
+      "default": "./dist/tokens.css"
+    },
+    "./tokens.css": {
+      "style": "./dist/tokens.css",
+      "default": "./dist/tokens.css"
+    },
+    "./nativewind": {
+      "types": "./dist/nativewind.d.ts",
+      "import": "./dist/nativewind.js",
+      "require": "./dist/nativewind.cjs"
+    },
+    "./nativewind.css": "./dist/nativewind.css",
+    "./keycloak.css": "./dist/keycloak.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build.js",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@aleatoriosolucoes/config": "workspace:*",
+    "@types/node": "24.19.2",
+    "@vitest/coverage-v8": "5.1.1",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.1"
+  }
+}
