@@ -15,8 +15,9 @@ coverage: build ## Testes com cobertura (lcov em packages/<pacote>/coverage)
 # O token vai pelo ambiente, nunca na linha de comando ecoada pelo make.
 sonar: export SONAR_TOKEN := $(SONAR_TOKEN)
 sonar: coverage ## Cobertura e análise no SonarQube
+	@# O cache do scanner vai para a pasta do projeto: a da imagem só aceita escrita do UID 1000, e o do CI é outro.
 	@test -n "$$SONAR_TOKEN" || { echo "Sem SONAR_TOKEN: defina SONAR_HOST_URL e SONAR_TOKEN (ver docs/runbooks/03-testes.md)"; exit 1; }
 	docker run --rm --network host -u $$(id -u):$$(id -g) \
-	  -e SONAR_HOST_URL=$(SONAR_HOST_URL) -e SONAR_TOKEN \
+	  -e SONAR_HOST_URL=$(SONAR_HOST_URL) -e SONAR_TOKEN -e SONAR_USER_HOME=/usr/src/.scannerwork/.sonar \
 	  -v $(CURDIR):/usr/src -w /usr/src $(SONAR_SCANNER_IMAGE) \
 	  -Dproject.settings=infra/sonar/sonar-project.properties
