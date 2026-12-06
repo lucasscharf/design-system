@@ -1,0 +1,72 @@
+# @aleatoriosolucoes/ui-native
+
+Componentes de mobile do design system: React Native Reusables com NativeWind. As cores, os raios e a tipografia vêm de `@aleatoriosolucoes/design-tokens`.
+
+```sh
+pnpm add @aleatoriosolucoes/ui-native @aleatoriosolucoes/design-tokens
+```
+
+O app precisa de `react-native`, `react` 19 e `nativewind` 4, já configurado (Babel, Metro e `global.css`).
+
+## Configurar o app
+
+O pacote é publicado como fonte TSX, e não compilado: o NativeWind precisa transformar o JSX dos componentes para o `className` funcionar. Por isso o app faz dois ajustes.
+
+Tailwind: inclua os arquivos do pacote no `content`, além do preset dos tokens.
+
+```js
+// tailwind.config.js
+const { preset } = require('@aleatoriosolucoes/design-tokens/nativewind');
+const uiNative = require('@aleatoriosolucoes/ui-native/tailwind');
+
+module.exports = {
+  presets: [require('nativewind/preset'), preset],
+  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', uiNative.content],
+};
+```
+
+Jest: deixe o Babel transformar o pacote, somando `@aleatoriosolucoes` à lista do `transformIgnorePatterns`.
+
+```js
+// jest.config.js
+transformIgnorePatterns: [
+  '/node_modules/(?!(.pnpm|react-native|@react-native|expo|@expo|nativewind|react-native-css-interop|@rn-primitives|@aleatoriosolucoes))',
+],
+```
+
+## Usar
+
+```tsx
+import { Button } from '@aleatoriosolucoes/ui-native/components/button';
+import { Text } from '@aleatoriosolucoes/ui-native/components/text';
+
+<Button onPress={save}>
+  <Text>Salvar</Text>
+</Button>;
+```
+
+Componentes: `Badge`, `BrandLogo`, `Button`, `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), `Input`, `Label`, `Separator`, `Skeleton` e `Text`. O texto dentro de `Button` e `Badge` herda a cor da variante pelo `TextClassContext`.
+
+## Logo do produto
+
+```tsx
+import { BrandLogo } from '@aleatoriosolucoes/ui-native/components/brand-logo';
+import { Building2 } from 'lucide-react-native';
+
+<BrandLogo
+  mark={<Building2 color={colors[scheme].primaryForeground} size={20} />}
+  name="Condomínio ERP"
+/>;
+```
+
+No React Native o ícone não herda a cor do texto: passe a marca já na cor `primary-foreground` do tema. `colors` vem de `@aleatoriosolucoes/design-tokens/nativewind` e `scheme` é `'light'` ou `'dark'`.
+
+## Adicionar um componente do React Native Reusables
+
+Gere o componente com a CLI do React Native Reusables num app Expo e copie o arquivo para `src/components/`. Troque os imports com alias (`@/components/ui/text`, `@/lib/utils`) por imports relativos sem extensão, revise as cores, exporte em `src/index.ts` e escreva o teste.
+
+## Desenvolver
+
+```sh
+pnpm --filter @aleatoriosolucoes/ui-native test   # Jest + jest-expo + Testing Library
+```
