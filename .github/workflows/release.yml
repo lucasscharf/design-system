@@ -51,19 +51,30 @@ jobs:
       - name: Atualiza o npm
         run: npm install -g npm@latest
 
-      # A ordem importa: ui e ui-native dependem de design-tokens.
+      # A ordem importa: ui e ui-native dependem de design-tokens. Uma versão que já está no npm é
+      # pulada, para o workflow poder ser repetido depois de uma falha no meio.
       - name: Publica com trusted publishing (OIDC)
         if: env.NPM_TOKEN == ''
         run: |
+          version="${GITHUB_REF_NAME#v}"
           for p in design-tokens ui ui-native; do
-            npm publish ".tarballs/aleatoriosolucoes-$p-${GITHUB_REF_NAME#v}.tgz" --access public
+            if npm view "@aleatoriosolucoes/$p@$version" version >/dev/null 2>&1; then
+              echo "::notice::@aleatoriosolucoes/$p@$version já está no npm"
+              continue
+            fi
+            npm publish ".tarballs/aleatoriosolucoes-$p-$version.tgz" --access public
           done
 
-      - name: Publica com token (primeira publicação)
+      - name: Publica com token (enquanto não há trusted publisher)
         if: env.NPM_TOKEN != ''
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
+          version="${GITHUB_REF_NAME#v}"
           for p in design-tokens ui ui-native; do
-            npm publish ".tarballs/aleatoriosolucoes-$p-${GITHUB_REF_NAME#v}.tgz" --access public --provenance
+            if npm view "@aleatoriosolucoes/$p@$version" version >/dev/null 2>&1; then
+              echo "::notice::@aleatoriosolucoes/$p@$version já está no npm"
+              continue
+            fi
+            npm publish ".tarballs/aleatoriosolucoes-$p-$version.tgz" --access public --provenance
           done

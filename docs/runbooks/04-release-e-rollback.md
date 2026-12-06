@@ -32,8 +32,25 @@ Publicar é o "deploy" deste repositório: os três pacotes vão para o npm, sem
 
 ## Como o workflow se autentica no npm
 
-- **Trusted publishing (padrão).** Cada pacote tem, no npmjs.com (Settings do pacote, "Trusted Publisher"), o repositório `lucasscharf/design-system` e o workflow `release.yml` cadastrados. O GitHub emite um token de curta duração a cada execução; não há segredo salvo.
+- **Trusted publishing (padrão).** Cada pacote tem, no npmjs.com (Settings do pacote, "Trusted Publisher"), o repositório `lucasscharf/design-system` e o workflow `release.yml` cadastrados, com permissão para `npm publish`. O GitHub emite um token de curta duração a cada execução; não há segredo salvo.
 - **Token (só enquanto um pacote não tem trusted publisher).** Se o secret `NPM_TOKEN` existir no repositório, o workflow publica com ele. Depois de cadastrar o trusted publisher dos três pacotes, apague o secret e revogue o token.
+
+O npm só aceita cadastrar trusted publisher num pacote que já existe, e o cadastro expira se não houver uma publicação por ele em 2 dias. Por isso:
+
+- A primeira versão de um pacote novo é publicada à mão (seção abaixo).
+- O trusted publisher é cadastrado pouco antes da primeira release pelo workflow, e não com antecedência.
+
+## Primeira publicação de um pacote novo
+
+Logado no npm, com permissão de escrita na organização `aleatoriosolucoes`:
+
+```sh
+make pack
+npm login
+npm publish .tarballs/aleatoriosolucoes-<pacote>-<versão>.tgz --access public
+```
+
+Depois crie e envie a tag da versão. O workflow confere, roda o `make verify` e pula os pacotes que já estão no npm.
 
 ## Rollback
 
@@ -55,4 +72,4 @@ Uma versão publicada no npm não pode ser sobrescrita. Para desfazer uma versã
 
 ## Se o workflow falhar no meio
 
-A publicação segue a ordem `design-tokens`, `ui`, `ui-native`. Se parar depois do primeiro, corrija a causa e rode o workflow de novo: o npm recusa republicar a versão que já subiu, então publique à mão só o que faltou, a partir de `make pack`, ou suba uma versão nova com os três.
+A publicação segue a ordem `design-tokens`, `ui`, `ui-native`. Se parar depois do primeiro, corrija a causa e rode o workflow de novo (**Re-run jobs** no GitHub Actions): ele pula os pacotes cuja versão já está no npm e publica só o que faltou.
