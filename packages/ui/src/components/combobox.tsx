@@ -230,6 +230,8 @@ function Combobox({
                 key={option.value}
                 id={optionId(index)}
                 role="option"
+                // O foco real fica no campo (aria-activedescendant); a opção só precisa ser focalizável.
+                tabIndex={-1}
                 aria-selected={option.value === value}
                 aria-disabled={option.disabled || undefined}
                 data-active={index === safeIndex || undefined}

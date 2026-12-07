@@ -95,6 +95,31 @@ describe('Pagination', () => {
     await user.click(screen.getByRole('link', { name: 'Ir para a próxima página' }));
     expect(onNext).toHaveBeenCalledOnce();
   });
+
+  it('sem href vira botão, acionável pelo teclado e desabilitado de verdade', async () => {
+    const user = userEvent.setup();
+    const onPrevious = vi.fn();
+    const onNext = vi.fn();
+    render(
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious disabled onClick={onPrevious} />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext onClick={onNext} />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>,
+    );
+    const previous = screen.getByRole('button', { name: 'Ir para a página anterior' });
+    expect(previous).toBeDisabled();
+    await user.click(previous);
+    expect(onPrevious).not.toHaveBeenCalled();
+    screen.getByRole('button', { name: 'Ir para a próxima página' }).focus();
+    await user.keyboard('{Enter}');
+    expect(onNext).toHaveBeenCalledOnce();
+  });
 });
 
 describe('Stepper', () => {

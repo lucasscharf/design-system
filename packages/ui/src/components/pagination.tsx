@@ -1,5 +1,6 @@
 // shadcn/ui (new-york, Tailwind v4). Alterações locais: rótulos em português ("Anterior",
-// "Próxima", "Paginação"), estado `disabled` e itens com altura mínima de toque (44 px).
+// "Próxima", "Paginação"), estado `disabled`, itens com altura mínima de toque (44 px) e
+// `PaginationLink` como botão quando não há `href`.
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react';
 import type * as React from 'react';
 
@@ -35,36 +36,52 @@ function PaginationItem({ ...props }: React.ComponentProps<'li'>) {
   return <li data-slot="pagination-item" {...props} />;
 }
 
-type PaginationLinkProps = React.ComponentProps<'a'> & {
+type PaginationLinkOwnProps = {
   isActive?: boolean;
   /** Não navega e é anunciado como indisponível. */
   disabled?: boolean;
   size?: 'default' | 'icon';
 };
 
+/** Com `href` é um link; sem `href` (paginação controlada por estado) é um botão. */
+type PaginationLinkProps = PaginationLinkOwnProps &
+  (
+    | (Omit<React.ComponentProps<'a'>, 'href'> & { href: string })
+    | (Omit<React.ComponentProps<'button'>, 'disabled'> & { href?: undefined })
+  );
+
 function PaginationLink({
   className,
   isActive,
   disabled,
   size = 'icon',
-  onClick,
   ...props
 }: PaginationLinkProps) {
+  const shared = {
+    'aria-current': isActive ? ('page' as const) : undefined,
+    'data-slot': 'pagination-link',
+    'data-active': isActive,
+    className: cn(
+      buttonVariants({ variant: isActive ? 'outline' : 'ghost', size }),
+      'cursor-pointer',
+      disabled && 'pointer-events-none opacity-50',
+      className,
+    ),
+  };
+
+  if (props.href === undefined) {
+    return <button type="button" disabled={disabled} {...shared} {...props} />;
+  }
+
+  const { href, onClick, ...anchorProps } = props;
   return (
     <a
-      aria-current={isActive ? 'page' : undefined}
+      href={href}
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : undefined}
-      data-slot="pagination-link"
-      data-active={isActive}
       onClick={disabled ? (event) => event.preventDefault() : onClick}
-      className={cn(
-        buttonVariants({ variant: isActive ? 'outline' : 'ghost', size }),
-        'cursor-pointer',
-        disabled && 'pointer-events-none opacity-50',
-        className,
-      )}
-      {...props}
+      {...shared}
+      {...anchorProps}
     />
   );
 }
