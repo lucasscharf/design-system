@@ -70,6 +70,8 @@ Próprios do design system:
 | `Stepper`          | Passos horizontais (`steps`, `currentStep`) em lista ordenada, com `aria-current="step"` e estado dito em texto                                                 |
 | `Spinner`          | Indicador de carregamento com `role="status"` e texto para leitor de tela (`label`)                                                                             |
 | `InputGroup`       | Campo com adornos antes ou depois (`InputGroupAddon`, `InputGroupText`, `InputGroupButton`), como o prefixo "R$"                                                |
+| `SwitchField`      | `Switch` com rótulo clicável (ou `ariaLabel` numa linha de tabela)                                                                                              |
+| `FormDialog`       | Janela de formulário com título, tamanho (`md`, `lg`, `xl`) e `onClose`; clicar fora não fecha                                                                  |
 
 Utilitários de dinheiro em `@aleatoriosolucoes/ui/lib/money` (`formatBRL`, `decimalToCents`, `centsToDecimal`) e de datas em `@aleatoriosolucoes/ui/lib/date` (`formatDate` em `dd/MM/yyyy` no fuso de São Paulo, `formatDateTime`, `formatCompetence`, `currentCompetence`, `addMonths`, `addDays`).
 
