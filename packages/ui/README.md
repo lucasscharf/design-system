@@ -43,29 +43,33 @@ import { Building2Icon } from 'lucide-react';
 
 ## Componentes
 
-shadcn/ui: `button`, `input`, `label`, `card`, `badge`, `dialog`, `select`, `table`, `separator`, `skeleton`, `sonner` (`Toaster` e `toast`), `dropdown-menu`, `sheet`, `textarea`. Toda alteração local está descrita no comentário do topo do arquivo (área de toque de 44 px, textos em português, variantes com tokens, `sonner` sem `next-themes`).
+shadcn/ui: `button`, `input`, `label`, `card`, `badge`, `dialog`, `select`, `table`, `separator`, `skeleton`, `sonner` (`Toaster` e `toast`), `dropdown-menu`, `sheet`, `textarea`, `tabs`, `breadcrumb`, `pagination`, `popover`, `radio-group`, `switch`, `tooltip`, `avatar`, `progress`, `toggle-group`. Toda alteração local está descrita no comentário do topo do arquivo (área de toque de 44 px, textos em português, variantes com tokens, `sonner` sem `next-themes`).
 
 Próprios do design system:
 
-| Componente         | Uso                                                                                                                                                      |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BrandLogo`        | Logo principal do produto: marca e nome                                                                                                                  |
-| `MoneyInput`       | Campo em BRL. `value`/`onValueChange` com string decimal (`"1234.56"`); dígitos preenchem os centavos; `name` gera `<input type="hidden">` com o decimal |
-| `MoneyText`        | Exibe string decimal como `R$ 1.234,56` sem passar por `number`; `colorize` pinta entradas e saídas                                                      |
-| `PageHeader`       | Título, descrição e ação principal da página                                                                                                             |
-| `SituationBadge`   | Selo de situação (`tone`: `success`, `warning`, `danger`, `muted`, `info`) com ícone                                                                     |
-| `CompetencePicker` | Escolha da competência `YYYY-MM` com setas mês anterior e próximo (`min`/`max` opcionais)                                                                |
-| `MonthCalendar`    | Calendário de um mês para escolher um dia; dias indisponíveis desabilitados com motivo anunciado                                                         |
-| `DataTable`        | Tabela no computador, cartões "rótulo: valor" no celular, num único DOM com papéis ARIA de tabela                                                        |
-| `Field`            | Rótulo, dica e erro ligados ao campo filho (`id`, `aria-invalid`, `aria-describedby`)                                                                    |
-| `NativeSelect`     | `<select>` nativo com o visual do `Input` (abre o seletor do sistema no celular)                                                                         |
-| `Checkbox`         | Caixa de seleção nativa com rótulo, descrição e área de toque de 44 px                                                                                   |
-| `FileInput`        | Escolha de arquivo com botão grande e nome do arquivo; aceita `accept` e `capture`                                                                       |
-| `CopyField`        | Texto somente leitura com botão "Copiar"                                                                                                                 |
-| `ConfirmDialog`    | Confirmação de ação importante, com campos extras opcionais e estado de espera                                                                           |
-| `Alert`            | Mensagem em destaque (`info`, `success`, `warning`, `danger`) com ícone                                                                                  |
-| `EmptyState`       | Estado vazio com ícone, explicação e próxima ação                                                                                                        |
-| `StatCard`         | Número em destaque do painel                                                                                                                             |
+| Componente         | Uso                                                                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BrandLogo`        | Logo principal do produto: marca e nome                                                                                                                         |
+| `MoneyInput`       | Campo em BRL. `value`/`onValueChange` com string decimal (`"1234.56"`); dígitos preenchem os centavos; `name` gera `<input type="hidden">` com o decimal        |
+| `MoneyText`        | Exibe string decimal como `R$ 1.234,56` sem passar por `number`; `colorize` pinta entradas e saídas                                                             |
+| `PageHeader`       | Título, descrição e ação principal da página                                                                                                                    |
+| `SituationBadge`   | Selo de situação (`tone`: `success`, `warning`, `danger`, `muted`, `info`) com ícone                                                                            |
+| `CompetencePicker` | Escolha da competência `YYYY-MM` com setas mês anterior e próximo (`min`/`max` opcionais)                                                                       |
+| `MonthCalendar`    | Calendário de um mês para escolher um dia; dias indisponíveis desabilitados com motivo anunciado                                                                |
+| `DataTable`        | Tabela no computador, cartões "rótulo: valor" no celular, num único DOM com papéis ARIA de tabela                                                               |
+| `Field`            | Rótulo, dica e erro ligados ao campo filho (`id`, `aria-invalid`, `aria-describedby`)                                                                           |
+| `NativeSelect`     | `<select>` nativo com o visual do `Input` (abre o seletor do sistema no celular)                                                                                |
+| `Checkbox`         | Caixa de seleção nativa com rótulo, descrição e área de toque de 44 px                                                                                          |
+| `FileInput`        | Escolha de arquivo com botão grande e nome do arquivo; aceita `accept` e `capture`                                                                              |
+| `CopyField`        | Texto somente leitura com botão "Copiar"                                                                                                                        |
+| `ConfirmDialog`    | Confirmação de ação importante, com campos extras opcionais e estado de espera                                                                                  |
+| `Alert`            | Mensagem em destaque (`info`, `success`, `warning`, `danger`) com ícone                                                                                         |
+| `EmptyState`       | Estado vazio com ícone, explicação e próxima ação                                                                                                               |
+| `StatCard`         | Número em destaque do painel                                                                                                                                    |
+| `Combobox`         | Seleção única com busca (WAI-ARIA combobox). `options`, `value`/`onValueChange`; busca no servidor com `onSearchChange` e `loading`; estados vazio e carregando |
+| `Stepper`          | Passos horizontais (`steps`, `currentStep`) em lista ordenada, com `aria-current="step"` e estado dito em texto                                                 |
+| `Spinner`          | Indicador de carregamento com `role="status"` e texto para leitor de tela (`label`)                                                                             |
+| `InputGroup`       | Campo com adornos antes ou depois (`InputGroupAddon`, `InputGroupText`, `InputGroupButton`), como o prefixo "R$"                                                |
 
 Utilitários de dinheiro em `@aleatoriosolucoes/ui/lib/money` (`formatBRL`, `decimalToCents`, `centsToDecimal`) e de datas em `@aleatoriosolucoes/ui/lib/date` (`formatDate` em `dd/MM/yyyy` no fuso de São Paulo, `formatDateTime`, `formatCompetence`, `currentCompetence`, `addMonths`, `addDays`).
 
