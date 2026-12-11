@@ -1,5 +1,6 @@
 // Tabela responsiva: no computador é uma tabela; no celular cada linha vira um cartão com
 // "rótulo: valor". Um único DOM (só CSS muda), com papéis ARIA explícitos de tabela.
+// Com `selection`, ganha uma caixa por linha e a de "escolher todas" (com estado indeterminado).
 import type * as React from 'react';
 
 import { cn } from '../lib/utils.js';
@@ -16,22 +17,116 @@ export type DataTableColumn<Row> = {
   className?: string;
 };
 
+export type DataTableSelection<Row> = {
+  /** Chaves (`getRowKey`) das linhas escolhidas. */
+  selectedKeys: ReadonlySet<string>;
+  onSelectionChange: (keys: ReadonlySet<string>) => void;
+  /** Rótulo falado da caixa de cada linha, por exemplo `Escolher ${row.description}`. */
+  rowLabel: (row: Row) => string;
+  /** Rótulo da caixa do cabeçalho. */
+  selectAllLabel?: string;
+  /** Limite de linhas escolhidas (lote de até 50). Atingido o limite, as demais ficam desabilitadas. */
+  maxSelected?: number;
+  /** Linhas que não podem ser escolhidas. */
+  isRowDisabled?: (row: Row) => boolean;
+};
+
 export type DataTableProps<Row> = {
   /** Descrição da tabela para leitores de tela. */
   caption: string;
   columns: ReadonlyArray<DataTableColumn<Row>>;
   rows: ReadonlyArray<Row>;
   getRowKey: (row: Row) => string;
+  selection?: DataTableSelection<Row>;
   className?: string;
 };
 
-function DataTable<Row>({ caption, columns, rows, getRowKey, className }: DataTableProps<Row>) {
+// Área de toque de 44 px em volta da caixa nativa.
+function SelectBox({
+  label,
+  checked,
+  indeterminate = false,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  indeterminate?: boolean;
+  disabled?: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <label className="min-h-touch min-w-touch md:-my-3 inline-flex cursor-pointer items-center justify-center has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
+      <input
+        type="checkbox"
+        aria-label={label}
+        checked={checked}
+        disabled={disabled}
+        onChange={onChange}
+        ref={(element) => {
+          if (element) element.indeterminate = indeterminate;
+        }}
+        className="accent-primary focus-visible:ring-ring/50 size-5 rounded outline-none focus-visible:ring-[3px]"
+      />
+    </label>
+  );
+}
+
+function DataTable<Row>({
+  caption,
+  columns,
+  rows,
+  getRowKey,
+  selection,
+  className,
+}: DataTableProps<Row>) {
+  const selected = selection?.selectedKeys;
+  const limit = selection?.maxSelected ?? Number.POSITIVE_INFINITY;
+  const limitReached = (selected?.size ?? 0) >= limit;
+  const isDisabled = (row: Row) => selection?.isRowDisabled?.(row) ?? false;
+  const selectable = rows.filter((row) => !isDisabled(row));
+  const chosenCount = selectable.filter((row) => selected?.has(getRowKey(row))).length;
+  const allChosen = selectable.length > 0 && chosenCount === selectable.length;
+
+  const toggleRow = (row: Row) => {
+    if (!selection || !selected) return;
+    const next = new Set(selected);
+    const key = getRowKey(row);
+    if (!next.delete(key)) next.add(key);
+    selection.onSelectionChange(next);
+  };
+  // Com o limite, "todas" escolhe as primeiras linhas até completá-lo.
+  const toggleAll = () => {
+    if (!selection || !selected) return;
+    const next = new Set(selected);
+    if (allChosen || (limitReached && chosenCount > 0)) {
+      for (const row of selectable) next.delete(getRowKey(row));
+    } else {
+      for (const row of selectable) {
+        if (next.size >= limit) break;
+        next.add(getRowKey(row));
+      }
+    }
+    selection.onSelectionChange(next);
+  };
+
   return (
     <div data-slot="data-table" className={cn('w-full md:overflow-x-auto', className)}>
       <table role="table" className="w-full border-collapse text-sm max-md:block">
         <caption className="sr-only">{caption}</caption>
         <thead className="max-md:sr-only">
           <tr role="row" className="border-border border-b">
+            {selection ? (
+              <th role="columnheader" scope="col" className="h-10 w-12 px-3 text-left">
+                <SelectBox
+                  label={selection.selectAllLabel ?? 'Escolher todas as linhas'}
+                  checked={allChosen}
+                  indeterminate={!allChosen && chosenCount > 0}
+                  disabled={selectable.length === 0}
+                  onChange={toggleAll}
+                />
+              </th>
+            ) : null}
             {columns.map((column) => (
               <th
                 key={column.id}
@@ -54,6 +149,16 @@ function DataTable<Row>({ caption, columns, rows, getRowKey, className }: DataTa
               role="row"
               className="border-border hover:bg-muted/50 border-b max-md:flex max-md:flex-col max-md:gap-1 max-md:rounded-lg max-md:border max-md:p-3"
             >
+              {selection ? (
+                <td className="px-3 py-3 align-middle max-md:order-last max-md:p-0">
+                  <SelectBox
+                    label={selection.rowLabel(row)}
+                    checked={selected?.has(getRowKey(row)) ?? false}
+                    disabled={isDisabled(row) || (limitReached && !selected?.has(getRowKey(row)))}
+                    onChange={() => toggleRow(row)}
+                  />
+                </td>
+              ) : null}
               {columns.map((column) => (
                 <td
                   key={column.id}
