@@ -45,7 +45,27 @@ import { Text } from '@aleatoriosolucoes/ui-native/components/text';
 </Button>;
 ```
 
-Componentes: `Badge`, `BrandLogo`, `Button`, `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), `Input`, `Label`, `Separator`, `Skeleton` e `Text`. O texto dentro de `Button` e `Badge` herda a cor da variante pelo `TextClassContext`.
+Componentes: `Badge`, `BrandLogo`, `Button`, `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), `CountBadge`, `Input`, `Label`, `RadioGroup` (`RadioGroupItem`), `SegmentedControl`, `Separator`, `Skeleton`, `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`) e `Text`. O texto dentro de `Button` e `Badge` herda a cor da variante pelo `TextClassContext`.
+
+## Escolhas, abas e selo
+
+```tsx
+<RadioGroup value={unit} onValueChange={setUnit} accessibilityLabel="Para qual unidade?">
+  <RadioGroupItem value="101" label="Apto 101" description="Torre A" />
+</RadioGroup>
+
+<SegmentedControl accessibilityLabel="Tipo" value={kind} onValueChange={setKind}
+  options={[{ value: 'EXPENSE', label: 'Despesa' }, { value: 'INCOME', label: 'Entrada' }]} />
+
+<Tabs value={tab} onValueChange={setTab}>
+  <TabsList><TabsTrigger value="unpaid" label="Não pagaram (3)" /></TabsList>
+  <TabsContent value="unpaid">{/* ... */}</TabsContent>
+</Tabs>
+
+<CountBadge count={3} unit="pendência" unitPlural="pendências" />
+```
+
+`SegmentedControl` e `RadioGroup` são `radiogroup`; `Tabs` troca o conteúdo da tela. Não há `DateRangePicker` no mobile: o React Native não traz seletor de data e um próprio exigiria uma dependência nova (precisa de ADR).
 
 ## Logo do produto
 
