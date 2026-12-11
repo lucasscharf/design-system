@@ -1,6 +1,6 @@
 {
   "name": "@aleatoriosolucoes/design-tokens",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "description": "Tokens do design system: fonte única em TypeScript, gerados para Tailwind v4, NativeWind e Keycloak, com marca por produto",
   "license": "Apache-2.0",

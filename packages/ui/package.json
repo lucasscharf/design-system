@@ -1,6 +1,6 @@
 {
   "name": "@aleatoriosolucoes/ui",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "description": "Componentes web do design system: shadcn/ui com Tailwind CSS v4 e os tokens de @aleatoriosolucoes/design-tokens",
   "license": "Apache-2.0",

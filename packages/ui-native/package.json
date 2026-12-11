@@ -1,6 +1,6 @@
 {
   "name": "@aleatoriosolucoes/ui-native",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Componentes mobile do design system: React Native Reusables com NativeWind e os tokens de @aleatoriosolucoes/design-tokens",
   "license": "Apache-2.0",
   "repository": {
