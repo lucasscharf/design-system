@@ -1,7 +1,8 @@
 'use client';
 
 // Confirmação com motivo obrigatório (reprovar, cancelar, estornar), com mínimo, máximo e contador.
-// O estado do texto vive só enquanto o diálogo está aberto: ao reabrir, o campo volta vazio.
+// O texto é zerado ao fechar (no `onOpenChange`), e não ao desmontar, para não cortar a animação de saída.
+// `destructive` vem ligado: reprovar, cancelar e estornar são ações destrutivas; passe `false` se não for.
 import * as React from 'react';
 
 import { ConfirmDialog, type ConfirmDialogProps } from './confirm-dialog.js';
@@ -24,13 +25,14 @@ export type ReasonDialogProps = Omit<
   onConfirm: (reason: string) => void;
 };
 
-function ReasonDialogForm({
+function ReasonDialog({
   label = 'Motivo',
   minLength = 3,
   maxLength = 500,
   error,
   destructive = true,
   onConfirm,
+  onOpenChange,
   ...dialog
 }: ReasonDialogProps) {
   const [text, setText] = React.useState('');
@@ -41,6 +43,10 @@ function ReasonDialogForm({
       {...dialog}
       destructive={destructive}
       confirmDisabled={missing > 0}
+      onOpenChange={(open) => {
+        if (!open) setText('');
+        onOpenChange(open);
+      }}
       onConfirm={() => onConfirm(reason)}
     >
       <Field
@@ -65,10 +71,6 @@ function ReasonDialogForm({
       </Field>
     </ConfirmDialog>
   );
-}
-
-function ReasonDialog(props: ReasonDialogProps) {
-  return <ReasonDialogForm key={String(props.open)} {...props} />;
 }
 
 export { ReasonDialog };

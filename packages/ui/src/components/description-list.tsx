@@ -17,9 +17,17 @@ export type DescriptionListProps = Omit<React.ComponentProps<'dl'>, 'children'> 
   items: ReadonlyArray<DescriptionItem>;
   /** Texto para valor vazio. Padrão: `—`. */
   emptyText?: string;
+  /** Texto falado para valor vazio. Padrão: "Sem valor". */
+  emptyLabel?: string;
 };
 
-function DescriptionList({ items, emptyText = '—', className, ...props }: DescriptionListProps) {
+function DescriptionList({
+  items,
+  emptyText = '—',
+  emptyLabel = 'Sem valor',
+  className,
+  ...props
+}: DescriptionListProps) {
   return (
     <dl data-slot="description-list" className={cn('flex flex-col gap-3', className)} {...props}>
       {items
@@ -31,7 +39,10 @@ function DescriptionList({ items, emptyText = '—', className, ...props }: Desc
               <dt className="text-muted-foreground text-sm sm:w-48 sm:shrink-0">{item.label}</dt>
               <dd className="text-sm break-words">
                 {empty ? (
-                  <span aria-label="Sem valor">{emptyText}</span>
+                  <>
+                    <span aria-hidden="true">{emptyText}</span>
+                    <span className="sr-only">{emptyLabel}</span>
+                  </>
                 ) : (
                   <>
                     <span className={cn(item.masked && 'tabular-nums')}>{item.value}</span>

@@ -82,19 +82,32 @@ function MoneyGrid({
     const move: Record<string, [number, number]> = {
       ArrowUp: [-1, 0],
       ArrowDown: [1, 0],
-      Enter: [1, 0],
+      Enter: [event.shiftKey ? -1 : 1, 0],
       ArrowLeft: [0, -1],
       ArrowRight: [0, 1],
     };
     const delta = move[event.key];
     if (!delta) return;
-    const next = container.current?.querySelector<HTMLElement>(
-      `[data-grid-row="${Number(row) + delta[0]}"][data-grid-column="${Number(column) + delta[1]}"]`,
-    );
-    if (!next) return;
-    event.preventDefault();
-    next.focus();
-    if (next instanceof HTMLInputElement) next.select();
+    // Enter nunca envia o formulário em volta, mesmo sem célula vizinha. Células somente leitura
+    // não têm `data-grid-*`; a busca segue na mesma direção até achar uma editável.
+    if (event.key === 'Enter') event.preventDefault();
+    let rowIndex = Number(row) + delta[0];
+    let columnIndex = Number(column) + delta[1];
+    const rowCount = rows.length;
+    const columnCount = columns.length;
+    while (rowIndex >= 0 && rowIndex < rowCount && columnIndex >= 0 && columnIndex < columnCount) {
+      const next = container.current?.querySelector<HTMLElement>(
+        `[data-grid-row="${rowIndex}"][data-grid-column="${columnIndex}"]`,
+      );
+      if (next) {
+        event.preventDefault();
+        next.focus();
+        if (next instanceof HTMLInputElement) next.select();
+        return;
+      }
+      rowIndex += delta[0];
+      columnIndex += delta[1];
+    }
   };
 
   const columnTotals = columns.map((_, index) => sum(rows.map((row) => row.values[index] ?? '')));
