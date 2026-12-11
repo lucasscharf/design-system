@@ -45,7 +45,7 @@ import { Text } from '@aleatoriosolucoes/ui-native/components/text';
 </Button>;
 ```
 
-Componentes: `Badge`, `BrandLogo`, `Button`, `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), `CountBadge`, `Input`, `Label`, `RadioGroup` (`RadioGroupItem`), `SegmentedControl`, `Separator`, `Skeleton`, `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`) e `Text`. O texto dentro de `Button` e `Badge` herda a cor da variante pelo `TextClassContext`.
+Componentes: `Badge`, `BrandLogo`, `Button`, `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), `CheckRow`, `CountBadge`, `Input`, `Label`, `RadioGroup` (`RadioGroupItem`), `ReasonField`, `SegmentedControl`, `Separator`, `Skeleton`, `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`) e `Text`. O texto dentro de `Button` e `Badge` herda a cor da variante pelo `TextClassContext`.
 
 ## Escolhas, abas e selo
 
@@ -64,6 +64,14 @@ Componentes: `Badge`, `BrandLogo`, `Button`, `Card` (`CardHeader`, `CardTitle`, 
 
 <CountBadge count={3} unit="pendência" unitPlural="pendências" />
 ```
+
+```tsx
+<CheckRow checked={on} onCheckedChange={setOn} label="Escolher Conta de luz" description="Vence dia 10" />
+<ReasonField value={reason} onChangeText={setReason} label="Motivo da reprovação" error={serverError} />
+<Button disabled={!isReasonValid(reason)} onPress={() => confirm(reason.trim())}><Text>Reprovar</Text></Button>
+```
+
+`CheckRow` é uma caixa `checkbox` com a linha inteira tocável (44 px); o `label` é o nome falado, então use um texto que distinga a linha ("Escolher Conta de luz"). `ReasonField` mostra o contador (`minLength` 3 e `maxLength` 500 por padrão) e quanto falta; `isReasonValid` diz se já dá para confirmar.
 
 `SegmentedControl` e `RadioGroup` são `radiogroup`; `Tabs` troca o conteúdo da tela. `Tabs` e `RadioGroup` são só controlados: guarde `value` no estado do app. Tocar na opção já marcada não chama `onValueChange`. `TabsTrigger` aceita `badge` (por exemplo, um `CountBadge`).
 
