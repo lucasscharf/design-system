@@ -41,7 +41,8 @@ export type DataTableProps<Row> = {
   className?: string;
 };
 
-// Área de toque de 44 px em volta da caixa nativa.
+// Área de toque de 44 px em volta da caixa nativa. Não usa `Checkbox` porque este não tem o estado
+// indeterminado do "escolher todas" (só se define pela propriedade DOM) nem aceita só `aria-label`.
 function SelectBox({
   label,
   checked,
@@ -112,12 +113,30 @@ function DataTable<Row>({
 
   return (
     <div data-slot="data-table" className={cn('w-full md:overflow-x-auto', className)}>
+      {selection ? (
+        <div className="border-border mb-3 flex items-center gap-3 border-b pb-2 md:hidden">
+          <SelectBox
+            label={selection.selectAllLabel ?? 'Escolher todas as linhas'}
+            checked={allChosen}
+            indeterminate={!allChosen && chosenCount > 0}
+            disabled={selectable.length === 0}
+            onChange={toggleAll}
+          />
+          <span aria-hidden="true" className="text-sm">
+            {selection.selectAllLabel ?? 'Escolher todas as linhas'}
+          </span>
+        </div>
+      ) : null}
       <table role="table" className="w-full border-collapse text-sm max-md:block">
         <caption className="sr-only">{caption}</caption>
         <thead className="max-md:sr-only">
           <tr role="row" className="border-border border-b">
             {selection ? (
-              <th role="columnheader" scope="col" className="h-10 w-12 px-3 text-left">
+              <th
+                role="columnheader"
+                scope="col"
+                className="h-touch w-12 px-3 text-left max-md:hidden"
+              >
                 <SelectBox
                   label={selection.selectAllLabel ?? 'Escolher todas as linhas'}
                   checked={allChosen}
@@ -147,10 +166,13 @@ function DataTable<Row>({
             <tr
               key={getRowKey(row)}
               role="row"
-              className="border-border hover:bg-muted/50 border-b max-md:flex max-md:flex-col max-md:gap-1 max-md:rounded-lg max-md:border max-md:p-3"
+              className={cn(
+                'border-border hover:bg-muted/50 border-b max-md:relative max-md:flex max-md:flex-col max-md:gap-1 max-md:rounded-lg max-md:border max-md:p-3',
+                selection && 'max-md:pr-14',
+              )}
             >
               {selection ? (
-                <td className="px-3 py-3 align-middle max-md:order-last max-md:p-0">
+                <td className="px-3 py-3 align-middle max-md:absolute max-md:top-1 max-md:right-1 max-md:p-0">
                   <SelectBox
                     label={selection.rowLabel(row)}
                     checked={selected?.has(getRowKey(row)) ?? false}
