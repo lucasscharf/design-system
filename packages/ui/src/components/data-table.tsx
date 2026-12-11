@@ -113,29 +113,18 @@ function DataTable<Row>({
 
   return (
     <div data-slot="data-table" className={cn('w-full md:overflow-x-auto', className)}>
-      {selection ? (
-        <div className="border-border mb-3 flex items-center gap-3 border-b pb-2 md:hidden">
-          <SelectBox
-            label={selection.selectAllLabel ?? 'Escolher todas as linhas'}
-            checked={allChosen}
-            indeterminate={!allChosen && chosenCount > 0}
-            disabled={selectable.length === 0}
-            onChange={toggleAll}
-          />
-          <span aria-hidden="true" className="text-sm">
-            {selection.selectAllLabel ?? 'Escolher todas as linhas'}
-          </span>
-        </div>
-      ) : null}
       <table role="table" className="w-full border-collapse text-sm max-md:block">
         <caption className="sr-only">{caption}</caption>
-        <thead className="max-md:sr-only">
-          <tr role="row" className="border-border border-b">
+        {/* Uma só caixa "todas": no celular a célula dela vira a barra acima dos cartões e os outros
+            cabeçalhos ficam só para leitor de tela. Duas caixas escondidas por CSS confundem quem
+            consulta a página sem CSS (testes, leitores antigos). */}
+        <thead className="max-md:block">
+          <tr role="row" className="border-border max-md:flex md:border-b">
             {selection ? (
               <th
                 role="columnheader"
                 scope="col"
-                className="h-touch w-12 px-3 text-left max-md:hidden"
+                className="h-touch max-md:border-border w-12 px-3 text-left max-md:mb-3 max-md:flex max-md:w-full max-md:items-center max-md:gap-3 max-md:border-b max-md:px-0 max-md:pb-2"
               >
                 <SelectBox
                   label={selection.selectAllLabel ?? 'Escolher todas as linhas'}
@@ -144,6 +133,9 @@ function DataTable<Row>({
                   disabled={selectable.length === 0}
                   onChange={toggleAll}
                 />
+                <span aria-hidden="true" className="text-sm font-normal md:hidden">
+                  {selection.selectAllLabel ?? 'Escolher todas as linhas'}
+                </span>
               </th>
             ) : null}
             {columns.map((column) => (
@@ -152,7 +144,7 @@ function DataTable<Row>({
                 role="columnheader"
                 scope="col"
                 className={cn(
-                  'text-muted-foreground h-10 px-3 text-left font-medium whitespace-nowrap',
+                  'text-muted-foreground h-10 px-3 text-left font-medium whitespace-nowrap max-md:sr-only',
                   column.align === 'right' && 'text-right',
                 )}
               >

@@ -12,8 +12,7 @@ import { ReasonDialog } from './reason-dialog.js';
 type Item = { id: string; name: string };
 const ITEMS: Item[] = ['A', 'B', 'C'].map((name) => ({ id: name.toLowerCase(), name }));
 
-// A caixa "todas" existe duas vezes no DOM (barra do celular e cabeçalho); o CSS esconde uma.
-const allBoxes = () => screen.getAllByRole('checkbox', { name: 'Escolher todas as linhas' });
+const allBox = () => screen.getByRole('checkbox', { name: 'Escolher todas as linhas' });
 
 function TableHarness({
   max,
@@ -45,7 +44,7 @@ function TableHarness({
 describe('DataTable com seleção', () => {
   it('escolhe linhas e mostra o estado indeterminado no cabeçalho', async () => {
     render(<TableHarness />);
-    const all = allBoxes()[0] as HTMLInputElement;
+    const all = allBox() as HTMLInputElement;
     expect(all).not.toBeChecked();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Escolher B' }));
     expect(screen.getByRole('checkbox', { name: 'Escolher B' })).toBeChecked();
@@ -59,7 +58,7 @@ describe('DataTable com seleção', () => {
 
   it('respeita o limite de seleção', async () => {
     render(<TableHarness max={2} />);
-    await userEvent.click(allBoxes()[0] as HTMLElement);
+    await userEvent.click(allBox());
     expect(screen.getByRole('checkbox', { name: 'Escolher A' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Escolher B' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Escolher C' })).toBeDisabled();
@@ -70,7 +69,7 @@ describe('DataTable com seleção', () => {
   it('"todas" pula linhas desabilitadas e respeita o limite junto', async () => {
     render(<TableHarness max={2} disabledKeys={['a']} />);
     expect(screen.getByRole('checkbox', { name: 'Escolher A' })).toBeDisabled();
-    await userEvent.click(allBoxes()[0] as HTMLElement);
+    await userEvent.click(allBox());
     expect(screen.getByRole('checkbox', { name: 'Escolher A' })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Escolher B' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Escolher C' })).toBeChecked();
@@ -85,11 +84,12 @@ describe('DataTable com seleção', () => {
     expect(row.firstElementChild).toHaveClass('max-md:absolute');
   });
 
-  it('o cabeçalho da caixa tem 44 px e a barra do celular existe', () => {
+  it('a caixa "todas" existe uma vez só, no cabeçalho de 44 px que vira barra no celular', () => {
     render(<TableHarness />);
-    const header = allBoxes()[1]?.closest('th') as HTMLElement;
-    expect(header).toHaveClass('h-touch', 'max-md:hidden');
-    expect(allBoxes()[0]?.closest('div')).toHaveClass('md:hidden');
+    const header = allBox().closest('th') as HTMLElement;
+    expect(header).toHaveClass('h-touch', 'max-md:flex');
+    expect(within(header).getByText('Escolher todas as linhas')).toHaveClass('md:hidden');
+    expect(screen.getByRole('columnheader', { name: 'Nome' })).toHaveClass('max-md:sr-only');
   });
 
   it('não ganha caixas sem a prop selection', () => {
