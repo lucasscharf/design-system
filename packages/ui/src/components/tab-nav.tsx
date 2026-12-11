@@ -31,11 +31,10 @@ function TabNavItem({ active = false, asChild = false, className, ...props }: Ta
     <li>
       <Comp
         data-slot="tab-nav-item"
-        data-active={active || undefined}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 min-h-touch flex items-center border-b-2 border-transparent px-3 text-sm font-medium outline-none focus-visible:ring-[3px]',
-          'data-[active]:border-primary data-[active]:text-foreground',
+          'text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -mb-px min-h-touch flex items-center border-b-2 border-transparent px-3 text-sm font-medium outline-none focus-visible:ring-inset focus-visible:ring-[3px]',
+          'aria-[current=page]:border-primary aria-[current=page]:text-foreground',
           className,
         )}
         {...props}

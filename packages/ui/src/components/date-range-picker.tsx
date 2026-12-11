@@ -7,6 +7,7 @@ import * as React from 'react';
 
 import { Input } from './input.js';
 import { Label } from './label.js';
+import { formatDate } from '../lib/date.js';
 import { cn } from '../lib/utils.js';
 
 export type DateRange = { from: string; to: string };
@@ -14,7 +15,7 @@ export type DateRange = { from: string; to: string };
 export type DateRangePickerProps = {
   value: DateRange;
   onValueChange: (value: DateRange) => void;
-  /** Menor e maior data permitidas (`YYYY-MM-DD`). */
+  /** Menor e maior data permitidas (`YYYY-MM-DD`). Se `min` for depois de `max`, os dois são ignorados. */
   min?: string;
   max?: string;
   fromLabel?: string;
@@ -28,6 +29,12 @@ export type DateRangePickerProps = {
 };
 
 const INVERTED_MESSAGE = 'A data inicial não pode ser depois da data final.';
+
+function outsideMessage(min?: string, max?: string): string {
+  if (min && max) return `Informe datas entre ${formatDate(min)} e ${formatDate(max)}.`;
+  if (min) return `Informe datas a partir de ${formatDate(min)}.`;
+  return `Informe datas até ${formatDate(max)}.`;
+}
 
 function DateRangePicker({
   value,
@@ -43,7 +50,17 @@ function DateRangePicker({
 }: DateRangePickerProps) {
   const id = React.useId();
   const inverted = value.from !== '' && value.to !== '' && value.from > value.to;
-  const message = error ?? (inverted ? INVERTED_MESSAGE : undefined);
+  const limitsValid = !(min && max && min > max);
+  const lower = limitsValid ? min : undefined;
+  const upper = limitsValid ? max : undefined;
+  const outside = (date: string) =>
+    date !== '' && ((lower !== undefined && date < lower) || (upper !== undefined && date > upper));
+  const fromOutside = outside(value.from);
+  const toOutside = outside(value.to);
+  const message =
+    error ||
+    (inverted ? INVERTED_MESSAGE : undefined) ||
+    (fromOutside || toOutside ? outsideMessage(lower, upper) : undefined);
   const errorId = message ? `${id}-error` : undefined;
   return (
     <div
@@ -59,10 +76,10 @@ function DateRangePicker({
             id={`${id}-from`}
             type="date"
             value={value.from}
-            min={min}
-            max={value.to && (!max || value.to < max) ? value.to : max}
+            min={lower}
+            max={value.to && (!upper || value.to < upper) ? value.to : upper}
             disabled={disabled}
-            aria-invalid={message ? true : undefined}
+            aria-invalid={error || inverted || fromOutside ? true : undefined}
             aria-describedby={errorId}
             onChange={(event) => onValueChange({ ...value, from: event.target.value })}
           />
@@ -73,10 +90,10 @@ function DateRangePicker({
             id={`${id}-to`}
             type="date"
             value={value.to}
-            min={value.from && (!min || value.from > min) ? value.from : min}
-            max={max}
+            min={value.from && (!lower || value.from > lower) ? value.from : lower}
+            max={upper}
             disabled={disabled}
-            aria-invalid={message ? true : undefined}
+            aria-invalid={error || inverted || toOutside ? true : undefined}
             aria-describedby={errorId}
             onChange={(event) => onValueChange({ ...value, to: event.target.value })}
           />
