@@ -7,6 +7,6 @@
 | [0003](0003-marca-por-produto.md)                       | Marca por produto: só logo e esquema de cores | Aceita   |
 | [0004](0004-versoes-sincronizadas-e-release-por-tag.md) | Versões sincronizadas e release por tag       | Aceita   |
 | [0005](0005-combobox-sem-cmdk.md)                       | Combobox próprio, sem cmdk                    | Aceita   |
-| [0006](0006-graficos-em-svg-sem-recharts.md)            | Gráficos em SVG próprio, sem Recharts         | Proposta |
+| [0006](0006-graficos-em-svg-sem-recharts.md)            | Gráficos em SVG próprio, sem Recharts         | Aceita   |
 
 Decisão arquitetural nova exige ADR. Para mudar uma decisão aceita, escreva uma ADR que a substitua.

@@ -1,6 +1,6 @@
 # ADR-0006: Gráficos em SVG próprio, sem Recharts
 
-Situação: proposta (2026-12-11), aguarda aprovação do orquestrador ou do dono.
+Situação: aceita (2026-12-11), pelo orquestrador, depois da revisão independente.
 
 ## Contexto
 
