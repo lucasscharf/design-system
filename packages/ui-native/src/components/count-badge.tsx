@@ -31,15 +31,17 @@ const countBadgeTextVariants = cva('text-xs font-semibold', {
   defaultVariants: { variant: 'default' },
 });
 
+type CountBadgeUnit =
+  | { unit?: undefined; unitPlural?: undefined }
+  /** Substantivo do rótulo falado, sempre com singular e plural ("pendência", "pendências"). */
+  | { unit: string; unitPlural: string };
+
 type CountBadgeProps = Omit<ViewProps, 'children'> &
-  VariantProps<typeof countBadgeVariants> & {
+  VariantProps<typeof countBadgeVariants> &
+  CountBadgeUnit & {
     count: number;
     /** Acima disso mostra `max+`. Padrão: 99. */
     max?: number;
-    /** Substantivo no singular para o rótulo falado. Padrão: "item". */
-    unit?: string;
-    /** Plural do substantivo. Padrão: `unit` + "s" ("itens" para o padrão). */
-    unitPlural?: string;
     /** Mostra o selo mesmo com 0. */
     showZero?: boolean;
   };
@@ -48,22 +50,21 @@ function CountBadge({
   count,
   max = 99,
   unit = 'item',
-  unitPlural,
+  unitPlural = 'itens',
   showZero = false,
   variant,
   className,
   ...props
 }: CountBadgeProps) {
-  if (count <= 0 && !showZero) return null;
-  const value = Math.max(0, Math.floor(count));
-  const noun = value === 1 ? unit : (unitPlural ?? (unit === 'item' ? 'itens' : `${unit}s`));
+  const value = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
+  if (value === 0 && !showZero) return null;
   return (
     <View
+      {...props}
       accessible
       accessibilityRole="text"
-      accessibilityLabel={`${value} ${noun}`}
+      accessibilityLabel={`${value} ${value === 1 ? unit : unitPlural}`}
       className={cn(countBadgeVariants({ variant }), className)}
-      {...props}
     >
       <Text
         className={cn(countBadgeTextVariants({ variant }), 'text-center')}

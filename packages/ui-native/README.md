@@ -65,7 +65,9 @@ Componentes: `Badge`, `BrandLogo`, `Button`, `Card` (`CardHeader`, `CardTitle`, 
 <CountBadge count={3} unit="pendência" unitPlural="pendências" />
 ```
 
-`SegmentedControl` e `RadioGroup` são `radiogroup`; `Tabs` troca o conteúdo da tela. Não há `DateRangePicker` no mobile: o React Native não traz seletor de data e um próprio exigiria uma dependência nova (precisa de ADR).
+`SegmentedControl` e `RadioGroup` são `radiogroup`; `Tabs` troca o conteúdo da tela. `Tabs` e `RadioGroup` são só controlados: guarde `value` no estado do app. Tocar na opção já marcada não chama `onValueChange`. `TabsTrigger` aceita `badge` (por exemplo, um `CountBadge`).
+
+O contêiner (`radiogroup`, `tablist`) não é marcado como `accessible`, porque no iOS isso esconderia as opções para o leitor de tela. Por isso o `accessibilityLabel` do grupo pode não ser anunciado no iOS; deixe o rótulo visível (um `Label` acima) e use `accessibilityLabel` nas opções. Não há `DateRangePicker` no mobile: o React Native não traz seletor de data e um próprio exigiria uma dependência nova (precisa de ADR).
 
 ## Logo do produto
 

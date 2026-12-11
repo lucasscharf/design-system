@@ -34,7 +34,7 @@ function RadioGroup({ value, onValueChange, disabled, className, ...props }: Rad
   );
 }
 
-type RadioGroupItemProps = Omit<PressableProps, 'children'> & {
+type RadioGroupItemProps = Omit<PressableProps, 'children' | 'onPress'> & {
   value: string;
   label: string;
   /** Texto de apoio abaixo do rótulo. */
@@ -55,17 +55,19 @@ function RadioGroupItem({
   const isDisabled = disabled || group.disabled;
   return (
     <Pressable
+      {...props}
       accessibilityRole="radio"
       accessibilityLabel={description ? `${label}. ${description}` : label}
       accessibilityState={{ checked, selected: checked, disabled: !!isDisabled }}
       disabled={isDisabled}
-      onPress={() => group.onValueChange(value)}
+      onPress={() => {
+        if (!checked) group.onValueChange(value);
+      }}
       className={cn(
         'min-h-touch flex-row items-start gap-3 rounded-md py-2',
         isDisabled && 'opacity-50',
         className,
       )}
-      {...props}
     >
       <View
         className={cn(

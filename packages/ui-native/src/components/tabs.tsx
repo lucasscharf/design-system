@@ -43,6 +43,8 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof View>) {
 type TabsTriggerProps = {
   value: string;
   label: string;
+  /** Selo ao lado do rótulo, como um `CountBadge`. */
+  badge?: React.ReactNode;
   /** Nome falado, quando diferente do texto visível. */
   accessibilityLabel?: string;
   disabled?: boolean;
@@ -53,6 +55,7 @@ type TabsTriggerProps = {
 function TabsTrigger({
   value,
   label,
+  badge,
   accessibilityLabel,
   disabled,
   className,
@@ -69,7 +72,7 @@ function TabsTrigger({
       onPress={() => tabs.onValueChange(value)}
       testID={testID}
       className={cn(
-        'min-h-touch flex-1 items-center justify-center rounded-md px-2',
+        'min-h-touch flex-1 flex-row items-center justify-center gap-2 rounded-md px-2',
         selected && 'bg-background',
         disabled && 'opacity-50',
         className,
@@ -78,6 +81,7 @@ function TabsTrigger({
       <Text className={cn('text-sm', selected ? 'font-semibold' : 'text-muted-foreground')}>
         {label}
       </Text>
+      {badge}
     </Pressable>
   );
 }

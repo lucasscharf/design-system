@@ -45,6 +45,37 @@ describe('RadioGroup', () => {
   });
 });
 
+describe('RadioGroup, regras do grupo', () => {
+  it('onPress e accessibilityState do item não substituem a seleção do grupo', async () => {
+    const onValueChange = jest.fn();
+    await render(
+      <RadioGroup value="a" onValueChange={onValueChange}>
+        <RadioGroupItem
+          value="b"
+          label="B"
+          {...({ onPress: jest.fn(), accessibilityState: { checked: true } } as object)}
+        />
+      </RadioGroup>,
+    );
+
+    expect(screen.getByRole('radio', { name: 'B', checked: false })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'B' }));
+    expect(onValueChange).toHaveBeenCalledWith('b');
+  });
+
+  it('tocar na opção já marcada não notifica', async () => {
+    const onValueChange = jest.fn();
+    await render(
+      <RadioGroup value="a" onValueChange={onValueChange}>
+        <RadioGroupItem value="a" label="A" />
+      </RadioGroup>,
+    );
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'A' }));
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
 describe('SegmentedControl', () => {
   const options = [
     { value: 'EXPENSE', label: 'Despesa' },
@@ -67,6 +98,31 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'Despesa', checked: true })).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: 'Entrada' }));
     expect(onValueChange).toHaveBeenCalledWith('INCOME');
+  });
+
+  it('não notifica ao tocar na marcada e disabled bloqueia todas', async () => {
+    const onValueChange = jest.fn();
+    const { rerender } = await render(
+      <SegmentedControl
+        accessibilityLabel="Tipo"
+        options={options}
+        value="EXPENSE"
+        onValueChange={onValueChange}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('radio', { name: 'Despesa' }));
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    await rerender(
+      <SegmentedControl
+        accessibilityLabel="Tipo"
+        options={options}
+        value="EXPENSE"
+        onValueChange={onValueChange}
+        disabled
+      />,
+    );
+    expect(screen.getByRole('radio', { name: 'Entrada' })).toBeDisabled();
   });
 });
 
@@ -96,6 +152,18 @@ describe('Tabs', () => {
     expect(onValueChange).toHaveBeenCalledWith('paid');
   });
 
+  it('mostra o selo ao lado do rótulo', async () => {
+    await render(
+      <Tabs value="a" onValueChange={() => undefined}>
+        <TabsList>
+          <TabsTrigger value="a" label="Pendentes" badge={<CountBadge count={4} />} />
+        </TabsList>
+      </Tabs>,
+    );
+
+    expect(screen.getByLabelText('4 itens')).toBeTruthy();
+  });
+
   it('a aba fora de Tabs é erro de uso', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     await expect(render(<TabsTrigger value="a" label="A" />)).rejects.toThrow(/Tabs/);
@@ -112,13 +180,21 @@ describe('CountBadge', () => {
     expect(screen.getByLabelText('3 pendências')).toBeTruthy();
   });
 
-  it('limita o texto em max e some com zero', async () => {
-    const { rerender } = await render(<CountBadge count={150} />);
-    expect(screen.getByLabelText('150 itens')).toBeTruthy();
+  it('sem unit usa item e itens; max mostra o número e max + 1 mostra max+', async () => {
+    const { rerender } = await render(<CountBadge count={99} />);
+    expect(screen.getByLabelText('99 itens')).toBeTruthy();
+    expect(screen.getByText('99')).toBeTruthy();
+    await rerender(<CountBadge count={100} />);
+    expect(screen.getByLabelText('100 itens')).toBeTruthy();
     expect(screen.getByText('99+')).toBeTruthy();
-    await rerender(<CountBadge count={0} testID="selo" />);
+  });
+
+  it('NaN e negativo somem; showZero mostra 0', async () => {
+    const { rerender } = await render(<CountBadge count={Number.NaN} testID="selo" />);
     expect(screen.queryByTestId('selo')).toBeNull();
-    await rerender(<CountBadge count={0} showZero testID="selo" />);
-    expect(screen.getByTestId('selo')).toBeTruthy();
+    await rerender(<CountBadge count={-2} testID="selo" />);
+    expect(screen.queryByTestId('selo')).toBeNull();
+    await rerender(<CountBadge count={Number.NaN} showZero testID="selo" />);
+    expect(screen.getByLabelText('0 itens')).toBeTruthy();
   });
 });
