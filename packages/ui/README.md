@@ -72,6 +72,10 @@ Próprios do design system:
 | `InputGroup`       | Campo com adornos antes ou depois (`InputGroupAddon`, `InputGroupText`, `InputGroupButton`), como o prefixo "R$"                                                |
 | `SwitchField`      | `Switch` com rótulo clicável (ou `ariaLabel` numa linha de tabela)                                                                                              |
 | `FormDialog`       | Janela de formulário com título, tamanho (`md`, `lg`, `xl`) e `onClose`; clicar fora não fecha                                                                  |
+| `SegmentedControl` | Escolha de uma opção entre poucas, em segmentos (`options`, `value`/`onValueChange`, `ariaLabel`); é um `radiogroup` com setas                                  |
+| `CountBadge`       | Selo numérico (`count`, `max`, `unit`/`unitPlural`) com rótulo falado ("3 pendências"); some com zero                                                           |
+| `TabNav`           | Abas que navegam entre telas (`TabNavItem` com `active`, `asChild` para o link do roteador); `aria-current="page"`. Para painéis na mesma tela, use `Tabs`      |
+| `DateRangePicker`  | Período `{ from, to }` (`YYYY-MM-DD`) com dois seletores de data nativos, limites `min`/`max` e aviso de período invertido                                      |
 
 Utilitários de dinheiro em `@aleatoriosolucoes/ui/lib/money` (`formatBRL`, `decimalToCents`, `centsToDecimal`) e de datas em `@aleatoriosolucoes/ui/lib/date` (`formatDate` em `dd/MM/yyyy` no fuso de São Paulo, `formatDateTime`, `formatCompetence`, `currentCompetence`, `addMonths`, `addDays`).
 
